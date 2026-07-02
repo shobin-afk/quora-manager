@@ -71,6 +71,17 @@ def rank_questions(items, keywords, today):
     return sorted(items, key=key)
 
 
+def rank_by_recency(items, today):
+    """Order newest-first; unknown-date items last, relevance as tiebreaker."""
+    def key(item):
+        score = item.get("relevance_score", 0)
+        d = item.get("date")
+        has_date = 0 if d is not None else 1
+        ordinal = d.toordinal() if d is not None else 0
+        return (has_date, -ordinal, -score)
+    return sorted(items, key=key)
+
+
 def output_filename(mode, now):
     slug = re.sub(r"[^a-z0-9]+", "-", mode.lower()).strip("-")
     return "%s-%s.md" % (now.strftime("%Y-%m-%d-%H%M"), slug)

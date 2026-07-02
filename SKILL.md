@@ -38,15 +38,34 @@ Input: `keywords[]` (1+), optional `count` (default 20).
    `build_quora_query(term)` and Google past-6-months filter (`tbs=qdr:m6` or
    the actor's date-range input). Collect url + title + snippet.
 3. **Dedupe** — `dedup_by_url` across all results; keep only `is_quora` URLs.
-4. **Date + rank** — `parse_relative_date(snippet, today)` for each; score
-   relevance to the original keywords (0-10). `rank_questions(...)` orders by
-   relevance then newest-first; unknown dates kept, ranked lower.
-5. **Loop** — expand more seed terms and fire more queries until `count`
-   reached or terms exhausted.
-6. **Output** — `render_questions_table(rows)` where each row has
-   `title`, `url`, `recency` (human string, e.g. "~2 months" or "unknown"),
-   `relevance` (High/Med/Low). Print to chat and write the output file.
+4. **Date + score** — `parse_relative_date(snippet, today)` for each; score
+   relevance to the original keywords (0-10) into `relevance_score`. Keep
+   unknown-date items (best-effort recency).
+5. **Loop** — expand more seed terms and fire more queries until at least
+   `count` qualifying threads exist, or terms exhausted.
+6. **Two orderings** — build `count` rows for each:
+   - **By Relevance** — `rank_questions(items, keywords, today)` (relevance
+     first, newest as tiebreaker).
+   - **By Freshness** — `rank_by_recency(items, today)` (newest first,
+     unknown dates last, relevance as tiebreaker).
+7. **Output** — write ONE markdown file with two clearly marked sections,
+   each rendered by `render_questions_table(rows)`:
+   ```
+   ## Top <count> by Relevance
+   <table>
+
+   ## Top <count> by Freshness
+   <table>
+   ```
+   Each row has `title`, `url`, `recency` (human string, e.g. "~2 months" or
+   "unknown"), `relevance` (High/Med/Low). Print both sections to chat too.
    If `count` not reached, state the shortfall.
+
+**Seed-term note:** DataForSEO often returns commercial/navigational variants
+(e.g. "junk removal santa clarita ca"). Before firing at Quora, reshape seeds
+into short problem/question phrasings people actually ask ("junk removal cost",
+"how to get rid of old furniture", "garage cleanout") — these surface real
+question threads; raw local-business terms rarely do.
 
 ## Mode 2 — Answer Writer
 

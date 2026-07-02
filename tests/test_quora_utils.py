@@ -52,6 +52,17 @@ def test_rank_known_date_beats_unknown_at_equal_relevance():
     assert [i["title"] for i in out] == ["top", "recent", "unknown"]
 
 
+def test_rank_by_recency_newest_first_unknown_last():
+    today = date(2026, 7, 2)
+    items = [
+        {"title": "old", "relevance_score": 9, "date": date(2020, 1, 1)},
+        {"title": "unknown", "relevance_score": 9, "date": None},
+        {"title": "fresh", "relevance_score": 1, "date": date(2026, 6, 1)},
+    ]
+    out = q.rank_by_recency(items, today)
+    assert [i["title"] for i in out] == ["fresh", "old", "unknown"]
+
+
 def test_output_filename():
     ts = datetime(2026, 7, 2, 9, 5)
     assert q.output_filename("find questions", ts) == "2026-07-02-0905-find-questions.md"
