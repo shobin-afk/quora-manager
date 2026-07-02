@@ -70,3 +70,23 @@ def rank_questions(items, keywords, today):
         ordinal = d.toordinal() if d is not None else 0
         return (-score, has_date, -ordinal)
     return sorted(items, key=key)
+
+
+def output_filename(mode, now):
+    slug = re.sub(r"[^a-z0-9]+", "-", mode.lower()).strip("-")
+    return "%s-%s.md" % (now.strftime("%Y-%m-%d-%H%M"), slug)
+
+
+def _cell(text):
+    return str(text).replace("|", "\\|")
+
+
+def render_questions_table(rows):
+    header = "| # | Question | URL | Recency | Relevance |"
+    sep = "| --- | --- | --- | --- | --- |"
+    lines = [header, sep]
+    for i, r in enumerate(rows, start=1):
+        lines.append("| %d | %s | %s | %s | %s |" % (
+            i, _cell(r.get("title", "")), _cell(r.get("url", "")),
+            _cell(r.get("recency", "")), _cell(r.get("relevance", ""))))
+    return "\n".join(lines)

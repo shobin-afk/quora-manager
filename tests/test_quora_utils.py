@@ -26,7 +26,7 @@ def test_dedup_by_url_normalizes_and_preserves_order():
     assert [i["title"] for i in out] == ["first", "second"]
 
 
-from datetime import date
+from datetime import date, datetime
 
 
 def test_parse_relative_date_months_ago():
@@ -52,3 +52,16 @@ def test_rank_known_date_beats_unknown_at_equal_relevance():
     ]
     out = q.rank_questions(items, ["x"], today)
     assert [i["title"] for i in out] == ["top", "recent", "unknown"]
+
+
+def test_output_filename():
+    ts = datetime(2026, 7, 2, 9, 5)
+    assert q.output_filename("find questions", ts) == "2026-07-02-0905-find-questions.md"
+
+
+def test_render_questions_table_headers_and_escaping():
+    rows = [{"title": "a|b", "url": "http://x", "recency": "2 mo", "relevance": "high"}]
+    out = q.render_questions_table(rows)
+    assert "| # | Question | URL | Recency | Relevance |" in out
+    assert "a\\|b" in out
+    assert "| 1 |" in out
