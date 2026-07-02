@@ -1,4 +1,6 @@
 """Pure stdlib helpers for the quora-manager skill."""
+import re
+from datetime import date, timedelta
 from urllib.parse import urlsplit
 
 
@@ -35,9 +37,6 @@ def dedup_by_url(items):
         out.append(item)
     return out
 
-
-import re
-from datetime import date, timedelta
 
 _MONTHS = {m: i for i, m in enumerate(
     ["jan", "feb", "mar", "apr", "may", "jun",
@@ -78,7 +77,7 @@ def output_filename(mode, now):
 
 
 def _cell(text):
-    return str(text).replace("|", "\\|")
+    return str(text).replace("|", "\\|").replace("\n", " ").replace("\r", " ")
 
 
 def render_questions_table(rows):

@@ -1,4 +1,5 @@
 import sys, os
+from datetime import date, datetime
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 import quora_utils as q
 
@@ -24,9 +25,6 @@ def test_dedup_by_url_normalizes_and_preserves_order():
     ]
     out = q.dedup_by_url(items)
     assert [i["title"] for i in out] == ["first", "second"]
-
-
-from datetime import date, datetime
 
 
 def test_parse_relative_date_months_ago():
