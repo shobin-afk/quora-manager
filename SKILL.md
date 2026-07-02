@@ -71,9 +71,20 @@ question threads; raw local-business terms rarely do.
 
 Input: one Quora question URL. Draft only. Never posts.
 
-1. **Fetch** the question + all existing answers via the Apify Quora scraper
-   actor. Fallback: WebFetch, then Firecrawl `firecrawl_scrape`. If all fail,
-   tell the user; do not fabricate thread content.
+1. **Fetch** the question + all existing answers. Quora is Cloudflare-gated,
+   so use this chain:
+   - **Primary:** Firecrawl `firecrawl_scrape` with `proxy: "stealth"` and
+     `waitFor: 6000`, `onlyMainContent: true`. Reliably returns answer bodies
+     without login. (Basic proxy often hits the Cloudflare challenge; stealth
+     clears it.)
+   - **Fallback:** plain WebFetch.
+   - **Optional power-user path (max reliability):** Apify actor
+     `automation-lab/quora-scraper` with `scrapeAnswers: true` — but it
+     REQUIRES the user's Quora session cookies (Cloudflare blocks proxy IPs
+     without them). Only use if the user supplies cookies; otherwise skip.
+   - Note: `fatihtahta/quora-scraper` is good for keyword *discovery* but does
+     not return answer bodies from a direct question URL, so it is not used here.
+   If every path fails, tell the user; do not fabricate thread content.
 2. **Analyze** — the real question intent and gaps in existing answers; find
    the angle that adds value.
 3. **Research facts** — the topic and, if a location is named, that location.
