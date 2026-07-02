@@ -34,3 +34,39 @@ def dedup_by_url(items):
         seen.add(key)
         out.append(item)
     return out
+
+
+import re
+from datetime import date, timedelta
+
+_MONTHS = {m: i for i, m in enumerate(
+    ["jan", "feb", "mar", "apr", "may", "jun",
+     "jul", "aug", "sep", "oct", "nov", "dec"], start=1)}
+
+_REL_RE = re.compile(r"(\d+)\s+(day|week|month|year)s?\s+ago", re.I)
+_ABS_RE = re.compile(r"([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})")
+
+
+def parse_relative_date(text, today):
+    m = _ABS_RE.search(text)
+    if m:
+        mon = _MONTHS.get(m.group(1)[:3].lower())
+        if mon:
+            return date(int(m.group(3)), mon, int(m.group(2)))
+    m = _REL_RE.search(text)
+    if m:
+        n = int(m.group(1))
+        unit = m.group(2).lower()
+        days = {"day": 1, "week": 7, "month": 30.5, "year": 365}[unit] * n
+        return today - timedelta(days=int(days))
+    return None
+
+
+def rank_questions(items, keywords, today):
+    def key(item):
+        score = item.get("relevance_score", 0)
+        d = item.get("date")
+        has_date = 0 if d is not None else 1
+        ordinal = d.toordinal() if d is not None else 0
+        return (-score, has_date, -ordinal)
+    return sorted(items, key=key)

@@ -24,3 +24,31 @@ def test_dedup_by_url_normalizes_and_preserves_order():
     ]
     out = q.dedup_by_url(items)
     assert [i["title"] for i in out] == ["first", "second"]
+
+
+from datetime import date
+
+
+def test_parse_relative_date_months_ago():
+    today = date(2026, 7, 2)
+    assert q.parse_relative_date("2 months ago", today) == date(2026, 5, 2)
+
+
+def test_parse_absolute_date():
+    today = date(2026, 7, 2)
+    assert q.parse_relative_date("Mar 3, 2026", today) == date(2026, 3, 3)
+
+
+def test_parse_relative_date_none():
+    assert q.parse_relative_date("no date here", date(2026, 7, 2)) is None
+
+
+def test_rank_known_date_beats_unknown_at_equal_relevance():
+    today = date(2026, 7, 2)
+    items = [
+        {"title": "unknown", "relevance_score": 5, "date": None},
+        {"title": "recent", "relevance_score": 5, "date": date(2026, 6, 1)},
+        {"title": "top", "relevance_score": 9, "date": None},
+    ]
+    out = q.rank_questions(items, ["x"], today)
+    assert [i["title"] for i in out] == ["top", "recent", "unknown"]
